@@ -302,8 +302,8 @@
 // CONFIGURA AQUÍ tus credenciales de Supabase
 // (Project Settings > API en tu proyecto de Supabase)
 // =========================================================
-const SUPABASE_URL = "https://rrvnysfnbujhqgcxgqlw.supabase.co/rest/v1/";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJydm55c2ZuYnVqaHFnY3hncWx3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg4OTg3MDUsImV4cCI6MjEwNDQ3NDcwNX0.PXtqm5WoleALeF5iummfCSCbMjrL49dwcvgdD9xDFt4";
+const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
+const SUPABASE_ANON_KEY = "TU-ANON-KEY";
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -324,6 +324,10 @@ function showView(view){
 // ---------------------------------------------------------
 $("btn-login").addEventListener("click", async ()=>{
   $("login-error").textContent = "";
+  if(SUPABASE_URL.includes("TU-PROYECTO") || SUPABASE_ANON_KEY === "TU-ANON-KEY"){
+    $("login-error").textContent = "Faltan las credenciales de Supabase en el código (SUPABASE_URL y SUPABASE_ANON_KEY).";
+    return;
+  }
   const email = $("login-email").value.trim();
   const password = $("login-password").value;
   if(!email || !password){
@@ -334,7 +338,9 @@ $("btn-login").addEventListener("click", async ()=>{
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   $("btn-login").disabled = false;
   if(error){
-    $("login-error").textContent = "Correo o contraseña incorrectos.";
+    $("login-error").textContent = (error.message === "Invalid login credentials")
+      ? "Correo o contraseña incorrectos."
+      : "No se pudo iniciar sesión: " + error.message;
     return;
   }
   await afterLogin(data.user);
@@ -349,7 +355,7 @@ async function afterLogin(user){
     .single();
 
   if(error || !profile){
-    $("login-error").textContent = "Tu cuenta no tiene un perfil configurado. Contacta al administrador.";
+    $("login-error").textContent = "No se pudo cargar tu perfil" + (error ? ": " + error.message : ". Contacta al administrador.");
     await sb.auth.signOut();
     return;
   }
